@@ -375,7 +375,7 @@ func CheckErr(err error) error {
 
 		details := statusErr.Details()
 		if len(details) > 0 {
-			fmt.Println("Error Details:%v", details)
+			fmt.Printf("Error Details:%v\n", details)
 		}
 	}
 	return newErr

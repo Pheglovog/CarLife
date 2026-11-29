@@ -1,0 +1,22 @@
+# Fabric 二进制工具（通过 blockchain/install-binaries.sh 下载）
+blockchain/bin/
+
+# Fabric 网络运行生成物
+blockchain/channel-artifacts/
+blockchain/crypto-config/
+blockchain/data/
+blockchain/stateCouchdb/
+blockchain/*.log
+blockchain/*.tar.gz
+
+# 后端编译产物
+application/backend/carlife-backend
+*.exe
+
+# 前端
+node_modules/
+application/frontend/dist/
+
+# 日志与系统文件
+*.log
+.DS_Store

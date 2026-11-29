@@ -1,2 +1,0 @@
-Committed chaincode definition for chaincode 'carlife-chaincode-go' on channel 'carchannel':
-Version: 1.0, Sequence: 1, Endorsement Plugin: escc, Validation Plugin: vscc, Approvals: [ComponentSupplierMSP: true, ConsumerMSP: true, InsurerMSP: true, MaintenancerMSP: true, ManufacturerMSP: true, StoreMSP: true]

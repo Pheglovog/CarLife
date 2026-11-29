@@ -1,3 +1,5 @@
+[![CI](https://github.com/Pheglovog/CarLife/actions/workflows/ci.yml/badge.svg)](https://github.com/Pheglovog/CarLife/actions/workflows/ci.yml)
+
 # CarLife
 
 
@@ -9,6 +11,39 @@
 # 1.软件整体架构
 
 ![框架.png](https://mypictures-1308119878.cos.ap-shanghai.myqcloud.com/Obsidian_notebook/202411262231075.png)
+
+
+# 快速开始
+
+## 前置条件
+
+- Docker
+- Go ≥ 1.22
+- Node ≥ 18
+
+## 1. 安装 Fabric 二进制
+
+```bash
+bash blockchain/install-binaries.sh
+```
+
+## 2. 启动网络
+
+```bash
+cd blockchain && ./run.sh
+```
+
+## 3. 启动后端
+
+```bash
+cd application/backend && go mod tidy && go run .
+```
+
+## 4. 启动前端
+
+```bash
+cd application/frontend && npm install && npm run dev
+```
 
 
 # 2.网络配置
