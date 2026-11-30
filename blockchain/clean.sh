@@ -14,6 +14,6 @@ if [ ! -d "$TARGET_DIR" ]; then
 fi
 rm -rf $TARGET_DIR
 rm -rf channel-artifacts
-rm *.tar.gz
+rm ./*.tar.gz
 rm -rf explorer/organizations
 echo "Deletion operation completed."

@@ -1,5 +1,6 @@
+#!/bin/bash
 export PATH=$PATH:./bin
-chmod +x *.sh
+chmod +x ./*.sh
 ./buildnetwork.sh
 
 ./createchannel.sh

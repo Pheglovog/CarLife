@@ -5,7 +5,7 @@ export PATH=${ROOTDIR}/bin:${PWD}/bin:$PATH
 export FABRIC_CFG_PATH=${PWD}/configtx
 export VERBOSE=false
 
-pushd ${ROOTDIR} > /dev/null
+pushd "${ROOTDIR}" > /dev/null || exit
 trap "popd > /dev/null" EXIT
 
 CONTAINER_CLI=docker
@@ -16,7 +16,10 @@ COMPOSE_FILE_CA=docker-compose-ca.yaml
 SOCK="${DOCKER_HOST:-/var/run/docker.sock}"
 DOCKER_SOCK="${SOCK##unix://}"
 
+# scripts/ 目录为 fabric-samples 原样拷贝，运行时与脚本同目录；shellcheck 默认不跟随 source，SC1091 属误报
+# shellcheck disable=SC1091
 . scripts/utils.sh
+# shellcheck disable=SC1091
 . scripts/createdir.sh
 function prereqsInfo() {
     # check docker image
@@ -42,6 +45,8 @@ function prereqsInfo() {
 function createOrgs() {
     infoln "Generating certificates using Fabric CA"
     ${CONTAINER_CLI_COMPOSE} -f compose/$COMPOSE_FILE_CA up -d 2>&1
+    # 同上：scripts/ 为 fabric-samples 第三方脚本，运行时存在
+    # shellcheck disable=SC1091
     . scripts/registerEnroll.sh
 
     while :
@@ -73,6 +78,8 @@ function createOrgs() {
 prereqsInfo
 createOrgs
 COMPOSE_FILES="-f compose/${COMPOSE_FILE_CAR}"
+# COMPOSE_FILES 刻意包含 "-f <文件>" 两个参数，依赖分词传给 docker-compose，加引号反而会破坏命令
+# shellcheck disable=SC2086
 DOCKER_SOCK="${DOCKER_SOCK}" ${CONTAINER_CLI_COMPOSE} ${COMPOSE_FILES} up -d 2>&1
 $CONTAINER_CLI ps -a
 

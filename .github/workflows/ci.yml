@@ -56,3 +56,14 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
+
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run shellcheck on project scripts
+        run: |
+          shellcheck blockchain/run.sh blockchain/buildnetwork.sh blockchain/clean.sh \
+            blockchain/createchannel.sh blockchain/deploychaincode.sh \
+            blockchain/runexplorer.sh blockchain/install-binaries.sh

@@ -4,13 +4,18 @@ export PATH=${ROOTDIR}/bin:${PWD}/bin:$PATH
 export FABRIC_CFG_PATH=${PWD}/configtx
 export VERBOSE=false
 
+# scripts/ 目录为 fabric-samples 原样拷贝，运行时与脚本同目录；shellcheck 默认不跟随 source，SC1091 属误报
+# shellcheck disable=SC1091
 . scripts/utils.sh
 infoln "Creating channel carchannel."
 
 if ! $CONTAINER_CLI info > /dev/null 2>&1 ; then
+    # fatalln 在上方 source 的 utils.sh 中定义，shellcheck -x 解析不了 sourced 函数的定义顺序，属误报
+    # shellcheck disable=SC2218
     fatalln "$CONTAINER_CLI network is required to be running to create a channel"
 fi
 
+# shellcheck disable=SC1091
 . scripts/envVar.sh
 
 CHANNEL_NAME=carchannel
@@ -28,6 +33,8 @@ fi
 createChannelGenesisBlock() {
     setGlobals component_supplier cartire
     which configtxgen
+    # 纯风格项：沿用 fabric-samples 上游 "$?" 判断写法，行为无差异
+    # shellcheck disable=SC2181
     if [ "$?" -ne 0 ]; then
         fatalln "configtxgen tool not found."
     fi
@@ -43,13 +50,19 @@ createChannel() {
 	local rc=1
 	local COUNTER=1
 	infoln "Adding orderers"
-	while [ $rc -ne 0 -a $COUNTER -lt $MAX_RETRY ] ; do
+	while [ "$rc" -ne 0 ] && [ "$COUNTER" -lt "$MAX_RETRY" ] ; do
 		sleep $DELAY
 		set -x
+        # scripts/orderer.sh 为 fabric-samples 第三方脚本，运行时存在，SC1091 属误报
+        # shellcheck disable=SC1091
         . scripts/orderer.sh ${CHANNEL_NAME}> /dev/null 2>&1
 		res=$?
 		{ set +x; } 2>/dev/null
+		# 纯风格项：沿用 fabric-samples 上游写法
+		# shellcheck disable=SC2219
 		let rc=$res
+		# 纯风格项：沿用上游 expr 写法；COUNTER 为纯数字，分词无风险
+		# shellcheck disable=SC2003,SC2086
 		COUNTER=$(expr $COUNTER + 1)
 	done
 	cat log.txt
@@ -60,17 +73,21 @@ joinChannel() {
     ORG=$1
     NODE=$2
     FABRIC_CFG_PATH=$PWD/config/
-    setGlobals $ORG $NODE
+    setGlobals "$ORG" "$NODE"
     local rc=1
     local COUNTER=1
     ## Sometimes Join takes time, hence retry
-    while [ $rc -ne 0 -a $COUNTER -lt $MAX_RETRY ] ; do
+    while [ "$rc" -ne 0 ] && [ "$COUNTER" -lt "$MAX_RETRY" ] ; do
         sleep $DELAY
         set -x
         peer channel join -b $BLOCKFILE >&log.txt
         res=$?
         { set +x; } 2>/dev/null
+        # 纯风格项：沿用 fabric-samples 上游写法
+        # shellcheck disable=SC2219
         let rc=$res
+        # 纯风格项：沿用上游 expr 写法；COUNTER 为纯数字，分词无风险
+        # shellcheck disable=SC2003,SC2086
         COUNTER=$(expr $COUNTER + 1)
     done
     cat log.txt
@@ -80,7 +97,9 @@ joinChannel() {
 setAnchorPeer() {
     ORG=$1
     NODE=$2
-    . scripts/setAnchorPeer.sh $ORG $NODE $CHANNEL_NAME 
+    # 同上：scripts/setAnchorPeer.sh 为 fabric-samples 第三方脚本，运行时存在
+    # shellcheck disable=SC1091
+    . scripts/setAnchorPeer.sh "$ORG" "$NODE" "$CHANNEL_NAME"
 }
 
 ## Create channel genesis block

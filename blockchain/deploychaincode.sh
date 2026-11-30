@@ -1,5 +1,7 @@
 #!/bin/bash
 
+# scripts/ 目录为 fabric-samples 原样拷贝，运行时与脚本同目录；shellcheck 默认不跟随 source，SC1091 属误报
+# shellcheck disable=SC1091
 source scripts/utils.sh
 
 CHANNEL_NAME="carchannel"
@@ -26,17 +28,25 @@ println "- VERBOSE: ${C_GREEN}${VERBOSE}${C_RESET}"
 
 export FABRIC_CFG_PATH=${PWD}/config
 
+# shellcheck disable=SC1091
 . scripts/envVar.sh
+# shellcheck disable=SC1091
 . scripts/ccutils.sh
 
+# 这三个变量由上方 source 的 ccutils.sh（第三方脚本）拼接进 peer 命令使用，shellcheck 看不到，属误报
+# shellcheck disable=SC2034
 INIT_REQUIRED=""
+# shellcheck disable=SC2034
 CC_END_POLICY=""
+# shellcheck disable=SC2034
 CC_COLL_CONFIG=""
 
 
 function checkPrereqs() {
   jq --version > /dev/null 2>&1
 
+  # 纯风格项：沿用 fabric-samples 上游 "$?" 判断写法，行为无差异
+  # shellcheck disable=SC2181
   if [[ $? -ne 0 ]]; then
     errorln "jq command not found..."
     exit 1
@@ -47,6 +57,8 @@ checkPrereqs
 
 ./scripts/packageCC.sh $CC_NAME $CC_SRC_PATH $CC_SRC_LANGUAGE $CC_VERSION
 
+# PACKAGE_ID 由上方 source 的 ccutils.sh 在 queryinstalled/approveformyorg 中使用，shellcheck 看不到，属误报
+# shellcheck disable=SC2034
 PACKAGE_ID=$(peer lifecycle chaincode calculatepackageid ${CC_NAME}.tar.gz)
 
 infoln "Installing chaincode on component_supplier peers..."
